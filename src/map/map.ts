@@ -96,7 +96,7 @@ export abstract class BaseMap extends Events implements BaseMapDefinition {
         note?: string;
     }[] = [];
     gpxControl: ReturnType<typeof gpxControl>;
-    gpxData: { data: string; alias?: string }[] = [];
+    gpxData: { data: string; alias?: string, gpxIcons?: { start: string; end: string; waypoint: string; }, gpxColor?: string }[] = [];
     gpxIcons: {
         start: string;
         end: string;
@@ -605,12 +605,13 @@ export abstract class BaseMap extends Events implements BaseMapDefinition {
             this.addLayerControl();
             this.log(`Adding ${this.gpxData.length} GPX features to map.`);
             this.gpxLayer = L.featureGroup().addTo(this.featureLayer);
-            for (let { data, alias } of this.gpxData) {
+            for (let { data, alias, gpxIcons, gpxColor } of this.gpxData) {
                 try {
                     const gpxInstance = new GPX(
                         this as BaseMapType,
                         data,
-                        this.gpxIcons
+                        gpxIcons || this.gpxIcons,
+                        gpxColor || this.options.gpxColor,
                     );
                     gpxInstance.show();
                     gpxInstance.leafletInstance.addTo(this.gpxLayer);
@@ -1163,7 +1164,7 @@ export abstract class BaseMap extends Events implements BaseMapDefinition {
     }
     loadFeatureData(data: {
         geojsonData: { data: geojson.GeoJsonObject; alias?: string }[];
-        gpxData: { data: string; alias?: string }[];
+        gpxData: { data: string; alias?: string, gpxIcons?: Array<{ start: string; end: string; waypoint: string; }> }[];
         gpxIcons: {
             start: string;
             end: string;

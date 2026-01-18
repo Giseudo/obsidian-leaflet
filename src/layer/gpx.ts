@@ -43,6 +43,7 @@ export class GPX extends Layer<L.GeoJSON> {
     hotline: L.Polyline;
     popup = popup(this.map, this, { permanent: true });
     gpx: GeoJSON.FeatureCollection;
+    color: string;
     domObject: Record<any, any>;
     data: GPX_Data = {
         flags: {
@@ -72,15 +73,17 @@ export class GPX extends Layer<L.GeoJSON> {
         gpx: string,
         /* options: GPXOptions, */
         private icons: {
-            start?: string;
-            end?: string;
-            waypoint?: string;
-        }
+            start: string;
+            end: string;
+            waypoint: string;
+        },
+        color?: string
     ) {
         super();
 
         this.map.log("Parsing GPX Data.");
         this.worker = new gpxWorker();
+        this.color = color
 
         if (this.icons.start && !this.map.markerIcons.has(this.icons.start)) {
             this.icons.start = "default";
@@ -159,7 +162,7 @@ export class GPX extends Layer<L.GeoJSON> {
             this.map,
             this.group,
             {
-                color: this.map.options.gpxColor,
+                color: this.color,
                 pane: "gpx"
             },
             this.gpx
@@ -304,7 +307,7 @@ export class GPX extends Layer<L.GeoJSON> {
     show() {
         if (this.leafletInstance) {
             this.leafletInstance.setStyle({
-                color: this.map.options.gpxColor,
+                color: this.color,
                 weight: 2
             });
         }

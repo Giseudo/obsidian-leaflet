@@ -563,20 +563,20 @@ export class LeafletRenderer extends MarkdownRenderChild {
         //These must be added manually to avoid Overlay!
 
         let gpx = this.params.gpx,
-            gpxData: { data: string; alias?: string }[] = [];
+            gpxData: { data: string; alias?: string, gpxIcons?: Array<{ start: string; end: string; waypoint: string; }>, gpxColor?: string }[] = [];
         let gpxIcons: {
             start: string;
             end: string;
             waypoint: string;
         } = {
             ...{ start: null, end: null, waypoint: null },
-            ...this.params.gpxMarkers
+            ...(Array.isArray(this.params.gpxMarkers) ? {} : this.params.gpxMarkers)
         };
         if (!(gpx instanceof Array)) {
             gpx = [gpx];
         }
 
-        let gpxSet: Map<string, { path: string; alias?: string }> = new Map(
+        let gpxSet: Map<string, { path: string; alias?: string, gpxIcons?: Array<{ start: string; end: string; waypoint: string; }>, gpxColor?: string }> = new Map(
             gpx
                 ?.flat(Infinity)
                 .filter((g) => g)
@@ -612,7 +612,7 @@ export class LeafletRenderer extends MarkdownRenderChild {
         }
         if (gpxSet.size) {
             this.map.log("Loading GPX files.");
-            for (let { path, alias } of [...gpxSet.values()]) {
+            for (let [ i, { path, alias }] of [...gpxSet.values()].entries()) {
                 const file = this.plugin.app.metadataCache.getFirstLinkpathDest(
                     parseLink(path),
                     this.sourcePath
@@ -627,7 +627,12 @@ export class LeafletRenderer extends MarkdownRenderChild {
                     } else {
                         data = await this.plugin.app.vault.read(file);
                     }
-                    gpxData.push({ data, alias });
+                    gpxData.push({
+                        data,
+                        alias,
+                        gpxIcons: Array.isArray(this.params.gpxMarkers) && this.params.gpxMarkers[i],
+                        gpxColor: Array.isArray(this.params.gpxColor) && this.params.gpxColor[i],
+                    });
                 }
             }
         }
